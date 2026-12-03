@@ -1,13 +1,8 @@
-//--------------------Goal - To find an angle and set a velocity based on that angle--------------------------
-//Description - Make the player follow the mouse so that you can navigate the player through the maze to the blue goal.
-//--------------------Don't touch the walls.------------------------------------------------------------------
-//--------------------Read the commented instructions below to complete this assignment----------------------
-//--------------------Upload your completed file to the ict server and submit a link-------------------------
 
 var canvas = document.getElementById("canvas");
-	canvas.addEventListener("mousemove", track);
-	canvas.addEventListener("click", startGame);
-	
+canvas.addEventListener("mousemove", track);
+canvas.addEventListener("click", startGame);
+
 var context = canvas.getContext("2d");
 
 var interval = 1000/60;
@@ -19,26 +14,21 @@ var particles=[];
 var currentState ="loading";
 var states = [];
 
-
 var player = new GameObject({width:50, height:50, angle:0, x:canvas.width/2, y:canvas.height-100, force:2, color:"gray"})
 var goal = new GameObject({width:50, height:50, color:"cyan"})
 var dot = new GameObject({width:50, height:50, color:"orange"})
 var level = new Level();
-	level.generate(level.l1);		
-	
-	
+level.generate(level.l1);		
+
 var image = new Image();
-	image.src = "images/barlow.jpg";
-	image.onload = function(){changeStates("start")};
-	
-	
+image.src = "images/barlow.jpg";
+image.onload = function(){changeStates("start")};
+
 var sound = document.querySelector("#sound");
 var splode = document.querySelector("#splode");
-	
-	
+
 var startX = player.x;
 var startY = player.y;
-
 
 function startGame()
 {
@@ -73,13 +63,10 @@ function setParticles()
 		particles[i].x = player.x;
 		particles[i].y = player.y;
 	}
-	
 }
-
 
 states["loading"] = function()
 {
-	
 	context.save();
 		context.fillStyle = "black";
 		context.font = "bold 78px Arial"
@@ -113,29 +100,19 @@ states["start"] = function()
 	dot.drawCircle();	
 	goal.drawCircle();
 	player.drawTriangle();
-	
 }
 
 states["play"] = function()
 {
-	//-------------------------------------------------------------------------------------------------------------------------
-	//------------------------------------------------------INSTRUCTIONS-------------------------------------------------------
-	//-------------------------------------------------------------------------------------------------------------------------
-	
-	//-----------------------Find the angle between the player and the mouse object in radians---------------------------------
-	//-----------------------Store it in "var radians"--------------------------------------------------------------------------
-	
-	
-	//----------------------Convert radians to degrees. Store it in a variable called "var deg";
-	//----------------------Set player.angle equal to the "deg" variable.
+	var dx = mouse.x - player.x;
+	var dy = mouse.y - player.y;
+	var radians = Math.atan2(dy, dx);
 
+	var deg = radians * (180 / Math.PI);
+	player.angle = deg;
 
-	//----------------------Find the player's vx and vy if the hypoteneuse is "player.force" and the angle is the "radians" variable.
-	
-
-	//--------------------------------------------------------------------------------------------------------------------------
-	//------------------------------------------------------END OF INSTRUCTIONS-------------------------------------------------
-	//--------------------------------------------------------------------------------------------------------------------------
+	player.vx = Math.cos(radians) * player.force;
+	player.vy = Math.sin(radians) * player.force;
 
 	player.move();
 
@@ -153,7 +130,6 @@ states["play"] = function()
 		{
 			setParticles();
 			changeStates("lose");
-			//splode.play();
 		}
 	}
 	
@@ -189,8 +165,6 @@ states["lose"] = function()
 		particles[i].move();
 		particles[i].drawCircle();
 	}
-	
-	
 }
 
 states["win"] = function()
@@ -219,7 +193,6 @@ states["message"] = function()
 	}
 	
 	dot.drawCircle();
-		
 	goal.drawCircle();
 	player.drawTriangle();	
 	
@@ -235,14 +208,8 @@ states["message"] = function()
 	setTimeout(changeStates, 2000, "start")
 }
 
-
-
-//--------------------------------------------Animation Loop-------------------------------------------
 function animate()
 {
 	context.clearRect(0,0,canvas.width, canvas.height);	
 	states[currentState]();
 }
-
-
-
